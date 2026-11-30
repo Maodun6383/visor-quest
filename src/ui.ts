@@ -4,26 +4,26 @@ import { clear, drawCrosshair, makeCanvas } from './draw'
 import type { Game, Gesture, InputSource } from './engine'
 import { sanitize, type Settings } from './settings'
 
-const GESTURE_TR: Record<Gesture, string> = { tap: 'dokunma', double: 'çift dokunma', up: 'yukarı', down: 'aşağı', long: 'uzun basma' }
-const SOURCE_TR: Record<InputSource, string> = { right: 'sağ sap', left: 'sol sap', ring: 'yüzük', unknown: 'gözlük' }
+const GESTURE_LABEL: Record<Gesture, string> = { tap: 'tap', double: 'double tap', up: 'swipe up', down: 'swipe down', long: 'long press' }
+const SOURCE_LABEL: Record<InputSource, string> = { right: 'right temple', left: 'left temple', ring: 'ring', unknown: 'glasses' }
 
 const opts = (rec: Record<string, string>) => Object.entries(rec).map(([v, t]) => `<option value="${v}">${t}</option>`).join('')
 
 export function mountUi(game: Game, env: { connected: boolean }) {
   const root = document.getElementById('settings')!
   root.innerHTML = `
-    <div class="status ${env.connected ? 'ok' : ''}">${env.connected ? 'Gözlük bağlı' : 'Önizleme modu (gözlük bağlı değil)'}</div>
-    <div class="testpad" aria-label="Test girişleri">
-      <button data-g="tap" data-s="right">Dokun</button>
-      <button data-g="tap" data-s="ring">Yüzük</button>
-      <button data-g="up" data-s="right">Yukarı</button>
-      <button data-g="down" data-s="right">Aşağı</button>
-      <button data-g="long" data-s="right">Uzun bas</button>
+    <div class="status ${env.connected ? 'ok' : ''}">${env.connected ? 'Glasses connected' : 'Preview mode (glasses not connected)'}</div>
+    <div class="testpad" aria-label="Test inputs">
+      <button data-g="tap" data-s="right">Tap</button>
+      <button data-g="tap" data-s="ring">Ring</button>
+      <button data-g="up" data-s="right">Up</button>
+      <button data-g="down" data-s="right">Down</button>
+      <button data-g="long" data-s="right">Hold</button>
     </div>
     <div class="last" id="last">&nbsp;</div>
 
     <section>
-      <h2>Mod</h2>
+      <h2>Mode</h2>
       <div class="seg" id="mode">
         <button data-v="fps">FPS</button>
         <button data-v="rpg">RPG</button>
@@ -31,47 +31,47 @@ export function mountUi(game: Game, env: { connected: boolean }) {
     </section>
 
     <section data-for="fps">
-      <h2>FPS stili</h2>
+      <h2>FPS style</h2>
       <div class="cards" id="fpsStyle">
         ${Object.entries(FPS_STYLES).map(([k, v]) => `<button data-v="${k}"><b>${v.label}</b><span>${v.hint}</span></button>`).join('')}
       </div>
-      <h2>Nişangah</h2>
+      <h2>Crosshair</h2>
       <div class="xhairs" id="crosshair">
         ${CROSSHAIRS.map(c => `<button data-v="${c.id}" aria-label="${c.label}"><canvas width="96" height="72"></canvas><span>${c.id} · ${c.label}</span></button>`).join('')}
       </div>
-      <h2>Nişangah boyutu</h2>
+      <h2>Crosshair size</h2>
       <div class="seg" id="crosshairSize">
-        <button data-v="0.75">Küçük</button><button data-v="1">Orta</button><button data-v="1.3">Büyük</button>
+        <button data-v="0.75">Small</button><button data-v="1">Medium</button><button data-v="1.3">Large</button>
       </div>
     </section>
 
     <section data-for="rpg">
-      <h2>RPG stili</h2>
+      <h2>RPG style</h2>
       <div class="cards" id="rpgStyle">
         ${Object.entries(RPG_STYLES).map(([k, v]) => `<button data-v="${k}"><b>${v.label}</b><span>${v.hint}</span></button>`).join('')}
       </div>
-      <h2>Sınıf</h2>
+      <h2>Class</h2>
       <div class="cards three" id="classId">
         ${CLASSES.map(c => `<button data-v="${c.id}"><b>${c.name}</b><span>${c.tr}</span><span>${c.role}</span></button>`).join('')}
       </div>
-      <h2>Güçler</h2>
-      <label>1. güç <select id="power0"></select></label>
-      <label>2. güç <select id="power1"></select></label>
-      <h2>Kontrol eşlemesi</h2>
+      <h2>Powers</h2>
+      <label>Power 1 <select id="power0"></select></label>
+      <label>Power 2 <select id="power1"></select></label>
+      <h2>Input mapping</h2>
       <label><select id="mapping">${opts(CAST_MAPPINGS)}</select></label>
     </section>
 
     <section>
-      <h2>Göstergeler</h2>
-      <label>Can barı <select id="hpSource">${opts(GAUGE_SOURCES)}</select></label>
-      <label>İkinci bar (zırh / kalkan / MP) <select id="secondSource">${opts(GAUGE_SOURCES)}</select></label>
+      <h2>Gauges</h2>
+      <label>Health bar <select id="hpSource">${opts(GAUGE_SOURCES)}</select></label>
+      <label>Second bar (armor / shield / class resource) <select id="secondSource">${opts(GAUGE_SOURCES)}</select></label>
     </section>
 
     <section class="help">
-      <h2>Kontroller</h2>
-      <p><b>FPS:</b> dokun = ateş · yukarı = nişangah değiştir · aşağı = şarjör değiştir</p>
-      <p><b>RPG:</b> dokun = güç (eşlemeye göre) · yukarı/aşağı = aktif gücü değiştir</p>
-      <p><b>Her yerde:</b> uzun bas = FPS ↔ RPG · çift dokun = çıkış</p>
+      <h2>Controls</h2>
+      <p><b>FPS:</b> tap = fire · swipe up = next crosshair · swipe down = reload</p>
+      <p><b>RPG:</b> tap = cast (per input mapping) · swipe up/down = switch active power</p>
+      <p><b>Anywhere:</b> long press = FPS ↔ RPG · double tap = exit</p>
     </section>`
 
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector(sel) as T
@@ -151,7 +151,7 @@ export function mountUi(game: Game, env: { connected: boolean }) {
     markGroup('classId', s.classId)
     root.querySelectorAll<HTMLElement>('section[data-for]').forEach(sec => { sec.hidden = sec.dataset.for !== s.mode })
     const cls = classById(s.classId)
-    const powerOpts = cls.powers.map(p => `<option value="${p.id}">${p.name} · ${p.cd} sn</option>`).join('')
+    const powerOpts = cls.powers.map(p => `<option value="${p.id}">${p.name} · ${p.cd}s</option>`).join('')
     for (const i of [0, 1] as const) {
       const sel = $<HTMLSelectElement>(`#power${i}`)
       if (sel.dataset.cls !== cls.id) { sel.innerHTML = powerOpts; sel.dataset.cls = cls.id }
@@ -165,7 +165,7 @@ export function mountUi(game: Game, env: { connected: boolean }) {
   let lastTimer = 0
   function flashInput(g: Gesture, src: InputSource): void {
     const el = $('#last')
-    el.textContent = `Son giriş: ${SOURCE_TR[src]} · ${GESTURE_TR[g]}`
+    el.textContent = `Last input: ${SOURCE_LABEL[src]} · ${GESTURE_LABEL[g]}`
     clearTimeout(lastTimer)
     lastTimer = window.setTimeout(() => { el.innerHTML = '&nbsp;' }, 2500)
   }

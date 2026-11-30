@@ -25,7 +25,7 @@ export interface Power {
 export interface RpgClass {
   id: string
   name: string // glasses
-  tr: string // phone UI
+  tr: string // phone UI subtitle
   role: string // phone UI
   resource: string // label of the 2nd bar
   powers: Power[]
@@ -36,7 +36,7 @@ const p = (id: string, name: string, short: string, cd: number, fx: FxKind): Pow
 
 export const CLASSES: RpgClass[] = [
   {
-    id: 'mage', name: 'MAGE', tr: 'Büyücü', role: 'Hasar · uzaktan büyü', resource: 'MP',
+    id: 'mage', name: 'MAGE', tr: 'Spellcaster', role: 'Damage · ranged spells', resource: 'MP',
     powers: [
       p('lightning', 'LIGHTNING', 'LGT', 3, 'bolt'),
       p('fireball', 'FIREBALL', 'FIRE', 5, 'fireball'),
@@ -47,7 +47,7 @@ export const CLASSES: RpgClass[] = [
     defaults: ['lightning', 'fireball'],
   },
   {
-    id: 'paladin', name: 'PALADIN', tr: 'Kutsal şövalye', role: 'Hibrit · hasar + koruma', resource: 'HOLY',
+    id: 'paladin', name: 'PALADIN', tr: 'Holy knight', role: 'Hybrid · damage + protection', resource: 'HOLY',
     powers: [
       p('holystrike', 'HOLY STRIKE', 'HOLY', 4, 'holy'),
       p('judgment', 'JUDGMENT', 'JDG', 6, 'beam'),
@@ -58,7 +58,7 @@ export const CLASSES: RpgClass[] = [
     defaults: ['holystrike', 'divineshield'],
   },
   {
-    id: 'warrior', name: 'WARRIOR', tr: 'Savaşçı', role: 'Tank · kalkan ve öfke', resource: 'RAGE',
+    id: 'warrior', name: 'WARRIOR', tr: 'Fighter', role: 'Tank · shield and rage', resource: 'RAGE',
     powers: [
       p('shieldbash', 'SHIELD BASH', 'BASH', 5, 'impact'),
       p('whirlwind', 'WHIRLWIND', 'WHRL', 6, 'slash'),
@@ -69,7 +69,7 @@ export const CLASSES: RpgClass[] = [
     defaults: ['shieldbash', 'shieldwall'],
   },
   {
-    id: 'necromancer', name: 'NECROMANCER', tr: 'Ölü çağıran', role: 'Hasar · lanet ve çağırma', resource: 'SOULS',
+    id: 'necromancer', name: 'NECROMANCER', tr: 'Summoner of the dead', role: 'Damage · curses and minions', resource: 'SOULS',
     powers: [
       p('bonespear', 'BONE SPEAR', 'BONE', 4, 'spear'),
       p('lifedrain', 'LIFE DRAIN', 'DRN', 6, 'drain'),
@@ -80,7 +80,7 @@ export const CLASSES: RpgClass[] = [
     defaults: ['bonespear', 'raisedead'],
   },
   {
-    id: 'cleric', name: 'CLERIC', tr: 'Şifacı', role: 'Destek · iyileştirme', resource: 'FAITH',
+    id: 'cleric', name: 'CLERIC', tr: 'Healer', role: 'Support · healing', resource: 'FAITH',
     powers: [
       p('heal', 'HEAL', 'HEAL', 3, 'plus'),
       p('smite', 'SMITE', 'SMT', 4, 'beam'),
@@ -91,7 +91,7 @@ export const CLASSES: RpgClass[] = [
     defaults: ['heal', 'renew'],
   },
   {
-    id: 'ranger', name: 'RANGER', tr: 'Okçu', role: 'Hasar · uzaktan ok', resource: 'FOCUS',
+    id: 'ranger', name: 'RANGER', tr: 'Archer', role: 'Damage · ranged bow', resource: 'FOCUS',
     powers: [
       p('powershot', 'POWER SHOT', 'SHOT', 4, 'arrow'),
       p('multishot', 'MULTI-SHOT', 'MULTI', 6, 'multi'),
@@ -114,40 +114,40 @@ export interface Weapon {
 }
 
 export const FPS_STYLES: Record<FpsStyle, { label: string; hint: string; weapon: Weapon; crosshair: number }> = {
-  tactical: { label: 'A · Taktik', hint: 'CS tarzı', weapon: { name: 'RIFLE', mag: 30, reserve: 90, reloadMs: 2200 }, crosshair: 1 },
-  retro: { label: 'B · Retro', hint: 'Doom tarzı', weapon: { name: 'SHOTGUN', mag: 50, reserve: 200, reloadMs: 1500 }, crosshair: 6 },
-  arena: { label: 'C · Arena', hint: 'Battle royale tarzı', weapon: { name: 'AR', mag: 25, reserve: 100, reloadMs: 2000 }, crosshair: 3 },
+  tactical: { label: 'A · Tactical', hint: 'Competitive shooter', weapon: { name: 'RIFLE', mag: 30, reserve: 90, reloadMs: 2200 }, crosshair: 1 },
+  retro: { label: 'B · Retro', hint: '90s shooter', weapon: { name: 'SHOTGUN', mag: 50, reserve: 200, reloadMs: 1500 }, crosshair: 6 },
+  arena: { label: 'C · Arena', hint: 'Battle royale', weapon: { name: 'AR', mag: 25, reserve: 100, reloadMs: 2000 }, crosshair: 3 },
 }
 
 export const RPG_STYLES: Record<RpgStyle, { label: string; hint: string }> = {
-  classic: { label: 'D · Klasik', hint: 'MMO tarzı' },
-  action: { label: 'E · Aksiyon', hint: 'Souls tarzı' },
-  jrpg: { label: 'F · Retro', hint: 'JRPG tarzı' },
+  classic: { label: 'D · Classic', hint: 'MMO' },
+  action: { label: 'E · Action', hint: 'Souls-like' },
+  jrpg: { label: 'F · Retro', hint: 'JRPG' },
 }
 
 export const CROSSHAIRS = [
-  { id: 1, label: 'Klasik' },
-  { id: 2, label: 'Nokta' },
-  { id: 3, label: 'Halka + nokta' },
+  { id: 1, label: 'Classic' },
+  { id: 2, label: 'Dot' },
+  { id: 3, label: 'Ring + dot' },
   { id: 4, label: 'T' },
-  { id: 5, label: 'Ok' },
-  { id: 6, label: 'Retro artı' },
-  { id: 7, label: 'Keskin nişancı' },
-  { id: 8, label: 'Köşeli' },
+  { id: 5, label: 'Chevron' },
+  { id: 6, label: 'Retro plus' },
+  { id: 7, label: 'Sniper' },
+  { id: 8, label: 'Brackets' },
 ]
 
 export type GaugeSource = 'glasses' | 'phone' | 'day' | 'full'
 export const GAUGE_SOURCES: Record<GaugeSource, string> = {
-  glasses: 'Gözlük pili',
-  phone: 'Telefon pili',
-  day: 'Günün kalanı',
-  full: 'Sabit %100',
+  glasses: 'Glasses battery',
+  phone: 'Phone battery',
+  day: 'Time left in day',
+  full: 'Always 100%',
 }
 
 export type CastMapping = 'split' | 'active' | 'temples' | 'random'
 export const CAST_MAPPINGS: Record<CastMapping, string> = {
-  split: 'Gözlük = 1. güç, yüzük = 2. güç',
-  active: 'Her dokunuş aktif gücü atar (kaydırarak değiştir)',
-  temples: 'Sağ sap = 1, sol sap = 2, yüzük = aktif',
-  random: 'Hazır güçlerden rastgele biri',
+  split: 'Glasses = power 1, ring = power 2',
+  active: 'Every tap casts the active power (swipe to switch)',
+  temples: 'Right temple = 1, left temple = 2, ring = active',
+  random: 'A random ready power',
 }
