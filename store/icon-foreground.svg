@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g fill="none" stroke="#F2F2F2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- visor band -->
+    <path d="M180 410 Q512 300 844 410 Q872 420 866 460 L844 600 Q836 650 786 650 Q650 642 512 612 Q374 642 238 650 Q188 650 180 600 L158 460 Q152 420 180 410 Z" stroke-width="44"/>
+    <!-- crosshair -->
+    <circle cx="512" cy="486" r="46" stroke-width="24"/>
+    <path d="M512 404 V426 M512 546 V568 M430 486 H452 M572 486 H594" stroke-width="24"/>
+  </g>
+  <circle cx="512" cy="486" r="10" fill="#F2F2F2"/>
+  <!-- spark (RPG) -->
+  <path d="M786 238 L800 284 L846 298 L800 312 L786 358 L772 312 L726 298 L772 284 Z" fill="#BDBDBD"/>
+  <path d="M262 712 H762" stroke="#8A8A8A" stroke-width="20" stroke-linecap="round"/>
+  <path d="M262 712 H582" stroke="#F2F2F2" stroke-width="20" stroke-linecap="round"/>
+</svg>
