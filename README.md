@@ -1,4 +1,4 @@
-# Game HUD — Even G2 plugin
+# Visor Quest — Even G2 plugin
 
 FPS / RPG tarzı HUD. Gözlükte nişangah, barlar, cephane ve güç efektleri; telefonda ayar ekranı ve canlı önizleme.
 
@@ -9,7 +9,7 @@ npm install
 npm run dev                 # http://localhost:5173 — tarayıcıda önizleme modu
 npx evenhub-simulator http://localhost:5173   # simülatörde gözlük görüntüsü
 npx evenhub qr http://<bilgisayar-ip>:5173    # gerçek gözlükte yerel test (QR)
-npm run pack                # dist/ → gamehud.ehpk
+npm run pack                # dist/ → visorquest.ehpk
 ```
 
 ## Kontroller

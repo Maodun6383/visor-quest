@@ -31,8 +31,8 @@ export const DEFAULT_SETTINGS: Settings = {
   secondSource: 'phone',
 }
 
-const KEY = 'gamehud.settings.v1'
-const PKEY = 'gamehud.progress.v1'
+const KEY = 'visorquest.settings.v1'
+const PKEY = 'visorquest.progress.v1'
 
 type KV = {
   get(key: string): Promise<string | null>
