@@ -51,7 +51,8 @@ export function bar(pct: number | null, n: number): string {
   const f = Math.max(0, Math.min(n, Math.round((pct / 100) * n)))
   return '━'.repeat(f) + '─'.repeat(n - f)
 }
-const num = (v: number | null) => (v === null ? '--' : String(v))
+const num = (v: number | null, charging = false) => (v === null ? '--' : `${v}${charging ? '▲' : ''}`)
+const chg = (charging: boolean) => (charging ? ' ▲' : '')
 const cdBar = (remaining: number, cd: number, n: number) => {
   const f = Math.max(0, Math.min(n, Math.round((remaining / cd) * n)))
   return '▃'.repeat(f) + '▁'.repeat(n - f)
@@ -82,7 +83,7 @@ function face(hp: number | null): string {
 // ── FPS ───────────────────────────────────────────────────────────────
 function fpsLayout(v: View): Layout {
   const f = v.fps
-  const hpTxt = `${v.hpCharging ? '^' : '+'} ${num(v.hp)}`
+  const hpTxt = `+ ${num(v.hp, v.hpCharging)}`
   const ammoTxt = `${f.ammo} / ${f.reserve}`
   const weaponTxt = f.reload !== null ? `RELOAD ${bar(f.reload * 100, 6)}` : f.weapon
 
@@ -94,7 +95,7 @@ function fpsLayout(v: View): Layout {
         { id: 3, name: 'feed', x: 8, y: 4, w: 200, h: 56, content: f.feed.slice(-2).join('\n'), color: 2 },
         { id: 4, name: 'clock', x: 238, y: 4, w: 100, h: 56, content: `${center(v.time, 92)}\n${center(`K ${f.kills}`, 92)}`, color: 4 },
         { id: 5, name: 'hp', x: 8, y: 226, w: 300, h: 30, content: `${padTo(hpTxt, 62)}${bar(v.hp, 12)}`, color: 4 },
-        { id: 6, name: 'armor', x: 8, y: 254, w: 300, h: 30, content: `${padTo(`■ ${num(v.second)}`, 62)}${bar(v.second, 12)}`, color: 2 },
+        { id: 6, name: 'armor', x: 8, y: 254, w: 300, h: 30, content: `${padTo(`■ ${num(v.second, v.secondCharging)}`, 62)}${bar(v.second, 12)}`, color: 2 },
         { id: 7, name: 'ammo', x: 416, y: 226, w: 156, h: 30, content: right(ammoTxt, 148), color: 4 },
         { id: 8, name: 'weapon', x: 416, y: 254, w: 156, h: 30, content: right(weaponTxt, 148), color: 2 },
       ],
@@ -105,9 +106,9 @@ function fpsLayout(v: View): Layout {
     const keys = Math.min(3, Math.floor(f.kills / 5))
     const cols: [string, string][] = [
       [String(f.ammo), f.reload !== null ? 'RELOAD' : 'AMMO'],
-      [`${num(v.hp)}%`, 'HEALTH'],
+      [`${num(v.hp, v.hpCharging)}%`, 'HEALTH'],
       [face(v.hp), 'YOU'],
-      [`${num(v.second)}%`, 'ARMOR'],
+      [`${num(v.second, v.secondCharging)}%`, 'ARMOR'],
       [['■', '■', '■'].map((k, i) => (i < keys ? k : '□')).join(' '), 'KEYS'],
     ]
     return {
@@ -131,8 +132,8 @@ function fpsLayout(v: View): Layout {
     boxes: [
       { id: 3, name: 'compass', x: 138, y: 2, w: 300, h: 58, content: `${center(compass(f.heading), 292)}\n${center('▼', 292)}`, color: 4 },
       { id: 4, name: 'alive', x: 456, y: 2, w: 116, h: 58, content: `${right(`ALIVE ${f.alive}`, 110)}\n${right(`★ ${f.kills}`, 110)}`, color: 4 },
-      { id: 5, name: 'shield', x: 150, y: 228, w: 276, h: 28, content: `${bar(v.second, 14)} ${num(v.second)}`, color: 2 },
-      { id: 6, name: 'hp', x: 150, y: 256, w: 276, h: 28, content: `${bar(v.hp, 14)} ${num(v.hp)}`, color: 4 },
+      { id: 5, name: 'shield', x: 150, y: 228, w: 276, h: 28, content: `${bar(v.second, 14)} ${num(v.second, v.secondCharging)}`, color: 2 },
+      { id: 6, name: 'hp', x: 150, y: 256, w: 276, h: 28, content: `${bar(v.hp, 14)} ${num(v.hp, v.hpCharging)}`, color: 4 },
       { id: 7, name: 'ammo', x: 452, y: 228, w: 120, h: 56, content: `${right(`${f.ammo} │ ${f.reserve}`, 114)}\n${right(f.reload !== null ? bar(f.reload * 100, 5) : f.weapon, 114)}`, color: 4 },
     ],
   }
@@ -159,7 +160,7 @@ function rpgLayout(v: View): Layout {
       boxes: [
         {
           id: 3, name: 'status', x: 4, y: 2, w: 256, h: 92, color: 4, border: 2, borderColor: 10, radius: 6, pad: 4,
-          content: `Lv ${r.level}  ${r.cls.name}\nHP ${bar(v.hp, 10)} ${num(v.hp)}\n${r.cls.resource} ${bar(v.second, 10)} ${num(v.second)}`,
+          content: `Lv ${r.level}  ${r.cls.name}\nHP ${bar(v.hp, 10)} ${num(v.hp, v.hpCharging)}\n${r.cls.resource} ${bar(v.second, 10)} ${num(v.second, v.secondCharging)}`,
         },
         { id: 4, name: 'clock', x: 480, y: 4, w: 92, h: 30, content: v.time, color: 2 },
         slot(s0, 0),
@@ -179,8 +180,8 @@ function rpgLayout(v: View): Layout {
       key: `rpg-action-${activeIdx}`,
       image: { x: 144, y: 64 },
       boxes: [
-        { id: 3, name: 'hp', x: 8, y: 4, w: 340, h: 28, content: bar(v.hp, 22), color: 4 },
-        { id: 4, name: 'res', x: 8, y: 30, w: 340, h: 28, content: bar(v.second, 16), color: 2 },
+        { id: 3, name: 'hp', x: 8, y: 4, w: 340, h: 28, content: bar(v.hp, 22) + chg(v.hpCharging), color: 4 },
+        { id: 4, name: 'res', x: 8, y: 30, w: 340, h: 28, content: bar(v.second, 16) + chg(v.secondCharging), color: 2 },
         slot(s0, 0),
         slot(s1, 1),
         { id: 7, name: 'xp', x: 436, y: 254, w: 136, h: 30, content: right(`★ ${(r.xp * 10).toLocaleString('en-US')}`, 128), color: 4 },
@@ -189,7 +190,7 @@ function rpgLayout(v: View): Layout {
   }
 
   // jrpg
-  const line1 = `${padTo(r.cls.name, 230)}HP ${num(v.hp)}/100    ${r.cls.resource} ${num(v.second)}/100`
+  const line1 = `${padTo(r.cls.name, 230)}HP ${num(v.hp, v.hpCharging)}/100    ${r.cls.resource} ${num(v.second, v.secondCharging)}/100`
   const opt = (s: SlotView) => `${s.active ? '▶' : '   '} ${s.power.name}${s.remaining > 0 ? ` (${Math.ceil(s.remaining)})` : ''}`
   const line2 = `${padTo(opt(s0), 270)}${opt(s1)}`
   return {

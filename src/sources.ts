@@ -78,6 +78,7 @@ export class Sources {
   }
 
   charging(src: GaugeSource): boolean {
-    return (src === 'glasses' && this.glassesCharging) || (src === 'phone' && this.phoneCharging)
+    // Glasses charge in their case (not worn), so only the phone gets a charging mark.
+    return src === 'phone' && this.phoneCharging
   }
 }
