@@ -40,16 +40,19 @@ export interface View {
 const CHAR_W = 11 // average glyph width estimate, px
 const SPACE_W = 6
 
-const estW = (s: string) => [...s].reduce((w, ch) => w + (ch === ' ' ? SPACE_W : /[━─▁▂▃▄▅▆▇█]/.test(ch) ? 12 : /[iIl.,:;!|' ]/.test(ch) ? 5 : CHAR_W), 0)
+// Block/line glyphs are ~20 px wide in the firmware font (measured in the simulator).
+const estW = (s: string) => [...s].reduce((w, ch) => w + (ch === ' ' ? SPACE_W : /[━─▁▂▃▄▅▆▇█]/.test(ch) ? 20 : /[iIl.,:;!|' ]/.test(ch) ? 5 : CHAR_W), 0)
 const spaces = (px: number) => ' '.repeat(Math.max(0, Math.round(px / SPACE_W)))
 const right = (s: string, w: number) => spaces(w - estW(s)) + s
 const center = (s: string, w: number) => spaces((w - estW(s)) / 2) + s
 const padTo = (s: string, px: number) => s + spaces(px - estW(s))
 
 export function bar(pct: number | null, n: number): string {
-  if (pct === null) return '─'.repeat(n)
+  // Tall blocks for the filled part, flat blocks for the empty part: these stay
+  // distinguishable on the glasses, unlike ━ vs ─ which render alike.
+  if (pct === null) return '▁'.repeat(n)
   const f = Math.max(0, Math.min(n, Math.round((pct / 100) * n)))
-  return '━'.repeat(f) + '─'.repeat(n - f)
+  return '▅'.repeat(f) + '▁'.repeat(n - f)
 }
 const num = (v: number | null, charging = false) => (v === null ? '--' : `${v}${charging ? '▲' : ''}`)
 const chg = (charging: boolean) => (charging ? ' ▲' : '')
@@ -60,7 +63,7 @@ const cdBar = (remaining: number, cd: number, n: number) => {
 const secs = (s: number) => `${Math.ceil(s)}s`
 
 function compass(heading: number | null): string {
-  if (heading === null) return 'N'
+  if (heading === null) heading = 0
   const names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
   const step = 22.5
   const base = Math.round(heading / step) * step
@@ -85,7 +88,7 @@ function fpsLayout(v: View): Layout {
   const f = v.fps
   const hpTxt = `+ ${num(v.hp, v.hpCharging)}`
   const ammoTxt = `${f.ammo} / ${f.reserve}`
-  const weaponTxt = f.reload !== null ? `RELOAD ${bar(f.reload * 100, 6)}` : f.weapon
+  const weaponTxt = f.reload !== null ? `RELOAD ${bar(f.reload * 100, 3)}` : f.weapon
 
   if (f.style === 'tactical') {
     return {
@@ -94,8 +97,8 @@ function fpsLayout(v: View): Layout {
       boxes: [
         { id: 3, name: 'feed', x: 8, y: 4, w: 200, h: 56, content: f.feed.slice(-2).join('\n'), color: 2 },
         { id: 4, name: 'clock', x: 238, y: 4, w: 100, h: 56, content: `${center(v.time, 92)}\n${center(`K ${f.kills}`, 92)}`, color: 4 },
-        { id: 5, name: 'hp', x: 8, y: 226, w: 300, h: 30, content: `${padTo(hpTxt, 62)}${bar(v.hp, 12)}`, color: 4 },
-        { id: 6, name: 'armor', x: 8, y: 254, w: 300, h: 30, content: `${padTo(`■ ${num(v.second, v.secondCharging)}`, 62)}${bar(v.second, 12)}`, color: 2 },
+        { id: 5, name: 'hp', x: 8, y: 226, w: 300, h: 30, content: `${padTo(hpTxt, 62)}${bar(v.hp, 10)}`, color: 4 },
+        { id: 6, name: 'armor', x: 8, y: 254, w: 300, h: 30, content: `${padTo(`■ ${num(v.second, v.secondCharging)}`, 62)}${bar(v.second, 10)}`, color: 2 },
         { id: 7, name: 'ammo', x: 416, y: 226, w: 156, h: 30, content: right(ammoTxt, 148), color: 4 },
         { id: 8, name: 'weapon', x: 416, y: 254, w: 156, h: 30, content: right(weaponTxt, 148), color: 2 },
       ],
@@ -132,9 +135,9 @@ function fpsLayout(v: View): Layout {
     boxes: [
       { id: 3, name: 'compass', x: 138, y: 2, w: 300, h: 58, content: `${center(compass(f.heading), 292)}\n${center('▼', 292)}`, color: 4 },
       { id: 4, name: 'alive', x: 456, y: 2, w: 116, h: 58, content: `${right(`ALIVE ${f.alive}`, 110)}\n${right(`★ ${f.kills}`, 110)}`, color: 4 },
-      { id: 5, name: 'shield', x: 150, y: 228, w: 276, h: 28, content: `${bar(v.second, 14)} ${num(v.second, v.secondCharging)}`, color: 2 },
-      { id: 6, name: 'hp', x: 150, y: 256, w: 276, h: 28, content: `${bar(v.hp, 14)} ${num(v.hp, v.hpCharging)}`, color: 4 },
-      { id: 7, name: 'ammo', x: 452, y: 228, w: 120, h: 56, content: `${right(`${f.ammo} │ ${f.reserve}`, 114)}\n${right(f.reload !== null ? bar(f.reload * 100, 5) : f.weapon, 114)}`, color: 4 },
+      { id: 5, name: 'shield', x: 150, y: 228, w: 276, h: 28, content: `${bar(v.second, 10)} ${num(v.second, v.secondCharging)}`, color: 2 },
+      { id: 6, name: 'hp', x: 150, y: 256, w: 276, h: 28, content: `${bar(v.hp, 10)} ${num(v.hp, v.hpCharging)}`, color: 4 },
+      { id: 7, name: 'ammo', x: 452, y: 228, w: 120, h: 56, content: `${right(`${f.ammo} │ ${f.reserve}`, 114)}\n${right(f.reload !== null ? bar(f.reload * 100, 4) : f.weapon, 114)}`, color: 4 },
     ],
   }
 }
@@ -149,18 +152,18 @@ function rpgLayout(v: View): Layout {
 
   if (r.style === 'classic') {
     const slot = (s: SlotView, i: number): Box => ({
-      id: 5 + i, name: `slot${i}`, x: 118 + i * 174, y: 218, w: 166, h: 66,
-      content: `${s.active ? '★' : '☆'} ${i + 1} ${label(s.power, 9)}\n${s.remaining > 0 ? `${cdBar(s.remaining, s.power.cd, 6)} ${secs(s.remaining)}` : 'READY'}`,
+      id: 5 + i, name: `slot${i}`, x: 118 + i * 174, y: 214, w: 166, h: 72,
+      content: `${s.active ? '★' : '☆'} ${i + 1} ${label(s.power, 9)}\n${s.remaining > 0 ? `${cdBar(s.remaining, s.power.cd, 5)} ${secs(s.remaining)}` : 'READY'}`,
       color: s.remaining > 0 ? 2 : 4,
-      border: s.active ? 3 : 1, borderColor: s.active ? 15 : 6, radius: 6, pad: 4,
+      border: s.active ? 3 : 1, borderColor: s.active ? 15 : 6, radius: 6, pad: 3,
     })
     return {
       key: `rpg-classic-${activeIdx}`,
       image: { x: 144, y: 64 },
       boxes: [
         {
-          id: 3, name: 'status', x: 4, y: 2, w: 256, h: 92, color: 4, border: 2, borderColor: 10, radius: 6, pad: 4,
-          content: `Lv ${r.level}  ${r.cls.name}\nHP ${bar(v.hp, 10)} ${num(v.hp, v.hpCharging)}\n${r.cls.resource} ${bar(v.second, 10)} ${num(v.second, v.secondCharging)}`,
+          id: 3, name: 'status', x: 4, y: 2, w: 256, h: 100, color: 4, border: 2, borderColor: 10, radius: 6, pad: 3,
+          content: `Lv ${r.level}  ${r.cls.name}\nHP ${bar(v.hp, 7)} ${num(v.hp, v.hpCharging)}\n${r.cls.resource} ${bar(v.second, 7)} ${num(v.second, v.secondCharging)}`,
         },
         { id: 4, name: 'clock', x: 480, y: 4, w: 92, h: 30, content: v.time, color: 2 },
         slot(s0, 0),
@@ -180,8 +183,8 @@ function rpgLayout(v: View): Layout {
       key: `rpg-action-${activeIdx}`,
       image: { x: 144, y: 64 },
       boxes: [
-        { id: 3, name: 'hp', x: 8, y: 4, w: 340, h: 28, content: bar(v.hp, 22) + chg(v.hpCharging), color: 4 },
-        { id: 4, name: 'res', x: 8, y: 30, w: 340, h: 28, content: bar(v.second, 16) + chg(v.secondCharging), color: 2 },
+        { id: 3, name: 'hp', x: 8, y: 4, w: 340, h: 30, content: bar(v.hp, 15) + chg(v.hpCharging), color: 4 },
+        { id: 4, name: 'res', x: 8, y: 32, w: 340, h: 30, content: bar(v.second, 11) + chg(v.secondCharging), color: 2 },
         slot(s0, 0),
         slot(s1, 1),
         { id: 7, name: 'xp', x: 436, y: 254, w: 136, h: 30, content: right(`★ ${(r.xp * 10).toLocaleString('en-US')}`, 128), color: 4 },

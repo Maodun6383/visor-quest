@@ -1,7 +1,7 @@
 import { EventSourceType, OsEventTypeList, waitForEvenAppBridge, type EvenAppBridge, type EvenHubEvent } from '@evenrealities/even_hub_sdk'
 import { GlassesDisplay, PreviewDisplay } from './display'
 import { Game, type Gesture, type InputSource } from './engine'
-import { loadProgress, loadSettings, useBridgeStorage } from './settings'
+import { loadProgress, loadSettings, sanitize, useBridgeStorage } from './settings'
 import { Sources } from './sources'
 import { mountUi } from './ui'
 
@@ -35,7 +35,14 @@ async function boot(): Promise<void> {
   const bridge = await getBridge()
   if (bridge) useBridgeStorage(bridge)
 
-  const [settings, progress] = await Promise.all([loadSettings(), loadProgress()])
+  const [loaded, progress] = await Promise.all([loadSettings(), loadProgress()])
+  // Optional URL overrides (used for store screenshots), e.g. ?mode=rpg&rpgStyle=classic&classId=mage
+  const q = new URLSearchParams(location.search)
+  const override: Record<string, unknown> = {}
+  for (const k of ['mode', 'fpsStyle', 'rpgStyle', 'classId', 'mapping', 'hpSource', 'secondSource']) if (q.get(k)) override[k] = q.get(k)
+  if (q.get('crosshair')) override.crosshair = Number(q.get('crosshair'))
+  if (q.get('powers')) override.powers = q.get('powers')!.split(',')
+  const settings = Object.keys(override).length ? sanitize({ ...loaded, ...override }) : loaded
   let game: Game | null = null
   const sources = new Sources(() => game?.render())
   game = new Game(settings, progress, sources)
