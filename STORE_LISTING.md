@@ -7,7 +7,7 @@ Visor Quest
 Turn your glasses into a game HUD.
 
 ## Description
-Visor Quest puts a video-game heads-up display in front of your eyes. Pick a mode, pick a look, and play along with your day.
+Visor Quest is more than a game: it is a video-game HUD that also shows you useful information at a glance — the time, your glasses battery and your phone battery — so you can keep it on all day, not just for a few minutes of fun. Pick a mode, pick a look, and play along with your day.
 
 FPS MODE
 • Three HUD styles: Tactical, Retro and Arena
