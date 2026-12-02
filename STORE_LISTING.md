@@ -30,7 +30,7 @@ Tap: fire / cast · Swipe: reload, crosshair or switch power · Long press: swit
 MORE IS COMING
 This is the first release. Updates are on the way with new classes, more crosshairs, more HUD styles and new live gauges.
 
-## Release notes (1.0.0)
+## Release notes (1.0.1)
 First release: FPS and RPG HUDs, 6 classes with 30 powers, 8 crosshairs, live battery gauges. More updates are coming soon.
 
 ## Permissions
